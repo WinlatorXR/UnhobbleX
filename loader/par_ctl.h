@@ -111,8 +111,7 @@ extern ParCtl* g_ctl;                       // never NULL after par_ctl_init (pr
 static __inline int par_ctl_offers_promax(unsigned game) { return game == PC_GAME_MIRRORS || game == PC_GAME_BL2; }   // games with a Pro Max step above Enhanced (tools/UnhobbleX/Modes.cs OffersProMax)
 static __inline int par_ctl_offers_enhanced(const ParCtl* c)     // as the panel's ModeView.OffersEnhanced: some games only while their effects bridge is ready or active
 {
-    return c->game == PC_GAME_BL2 || c->game == PC_GAME_MIRRORS ||
-           ((c->game == PC_GAME_MAFIA || c->game == PC_GAME_METRO || c->game == PC_GAME_ARKHAM || c->game == PC_GAME_ARKHAM_CITY || c->game == PC_GAME_CRYO) && (c->effects_status == 1 || c->effects_status == 2));
+    return 0;   // WinlatorXR: only original and multithreaded PhysX, no Enhanced or Pro Max in any game
 }
 // The cloth effort budget in force: a fixed percent (40..100), or 0 = adaptive toward par_budget_fps.  A benchmark's lock wins over the panel's choice.
 static __inline unsigned par_budget_fixed(const ParCtl* c)
