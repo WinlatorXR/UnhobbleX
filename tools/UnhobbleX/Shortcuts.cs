@@ -98,10 +98,10 @@ namespace UnhobbleX
         readonly CheckBox[] enabled=new CheckBox[ShortcutSettings.Count];
         readonly Button[] keys=new Button[ShortcutSettings.Count];
         readonly Button[] resets=new Button[ShortcutSettings.Count];
-        readonly CheckBox flight=new CheckBox {Text="Enable UnhobbleX Max flight controls",AutoSize=true};
+        readonly CheckBox flight=new CheckBox {Text="Enable mini-game flight controls",AutoSize=true};
         readonly Label note=new Label {ForeColor=Color.DimGray};
         readonly Label mainHead=new Label {Text="MAIN SHORTCUTS",AutoSize=true};
-        readonly Label flightHead=new Label {Text="BORDERLANDS 2 / MIRROR'S EDGE · UNHOBBLEX MAX",AutoSize=true};
+        readonly Label flightHead=new Label {Text="MINI-GAME · FLIGHT",AutoSize=true};
         readonly Button reset=new Button {Text="Reset shortcuts",FlatStyle=FlatStyle.Flat};
         int capture=-1; bool refreshing;
         internal string RegistrationWarning="";
@@ -149,7 +149,7 @@ namespace UnhobbleX
                 tips.SetToolTip(keys[i],"Click, then press the new key for "+name+(fly?" (a single key, no Ctrl, Alt or Shift)":"; Ctrl, Alt and Shift combinations work")+". Esc cancels.");
                 tips.SetToolTip(resets[i],"Put "+name+" back to its default key, "+ShortcutSettings.KeyText(defaults.Values[i])+".");
             }
-            tips.SetToolTip(flight,"Fly the camera with the keys below in Borderlands 2 and Mirror's Edge while UnhobbleX Max runs. Hold the rise key for 1 second to take off. The keys work only while the game has focus.");
+            tips.SetToolTip(flight,"Fly with the keys below in the mini-game. Hold the rise key for 1 second to take off. The keys work only while the mini-game has focus.");
             tips.SetToolTip(reset,"Put every shortcut back to its default key and default on/off switch. Changes save immediately.");
         }
         internal void ResetDefaults() {EndCapture();Commit(new ShortcutSettings());}
@@ -166,7 +166,7 @@ namespace UnhobbleX
             for(int i=0;i<keys.Length;i++){if(i==6)continue;enabled[i].Checked=(Settings.Values[i]&ShortcutSettings.Enabled)!=0;keys[i].Text=ShortcutSettings.KeyText(Settings.Values[i]);enabled[i].Enabled=keys[i].Enabled=i<7||Settings.Flight;}
             flight.Checked=Settings.Flight;refreshing=false;
             note.ForeColor=RegistrationWarning.Length>0?Color.Firebrick:Color.DimGray;
-            note.Text=RegistrationWarning.Length>0?RegistrationWarning:"Click a key to change it; Esc cancels. Changes save immediately. Flight requires UnhobbleX Max; hold the rise key for 1 second. Game controls apply only while the game has focus. Restart games using an older loader after updating it.";
+            note.Text=RegistrationWarning.Length>0?RegistrationWarning:"Click a key to change it; Esc cancels. Changes save immediately. Flight is for the mini-game; hold the rise key for 1 second. Game controls apply only while the game has focus. Restart games using an older loader after updating it.";
         }
         internal int Arrange(int width) {
             int y=0; mainHead.SetBounds(0,y,width,22);y+=26;
@@ -195,7 +195,7 @@ namespace UnhobbleX
             shortcutEditor=Add(new ShortcutEditor(demo?new ShortcutSettings():ShortcutSettings.Load()){Visible=false},LX,0,LW,600);
             shortcutEditor.Explain(tips);
             btnShortcuts=Add(new Button{Text="Keyboard shortcuts ▾",Visible=false},LX,0,200,30);
-            tips.SetToolTip(btnShortcuts,"Show or hide the keys for switching modes, the overlay and UnhobbleX Max flight, and choose your own.");
+            tips.SetToolTip(btnShortcuts,"Show or hide the keys for switching modes, the overlay and mini-game flight, and choose your own.");
             btnShortcuts.Click+=delegate {shortcutEditor.EndCapture();shortcutsOpen=!shortcutsOpen;LayoutBelow();};
             shortcutEditor.Changed+=delegate {
                 if(!demo){shortcutEditor.Settings.Save();System.Threading.ThreadPool.QueueUserWorkItem(delegate {try {ShortcutSettings.SyncGames(GameDiscovery.Read(false).Games);} catch(Exception) {}});}

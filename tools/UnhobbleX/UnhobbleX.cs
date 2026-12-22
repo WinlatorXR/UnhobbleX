@@ -3,7 +3,7 @@
 // Layout of the block: see loader/par_ctl.h (offsets are repeated below - keep in sync, version 4).
 //   UnhobbleX.exe            normal use
 //   UnhobbleX.exe --demo     fake data (layout preview)      UnhobbleX.exe --demo --shot out.png    save a screenshot and exit   (--fps N: hobble meter preview at N fps)
-//                             (--game metro|arkham|bl2|me|none|nohook --bridge absent|ready|failed --mode off|exact|enhanced|promax: the mode switch for that game; the demo offers Enhanced only for bl2 with the bridge ready, and for me, which also offers Pro Max)
+//                             (--game metro|arkham|bl2|me|none|nohook --bridge absent|ready|failed --mode off|exact|enhanced|promax: the mode switch for that game; enhanced and promax read as exact while ModeView.EffectsModes is off)
 //                             (--ovl on|full|off: overlay switch state; --ovl-status N: what the loader reports for the overlay: 0 waiting, 1 showing, 2 Direct3D 10/11 back buffer refused, 3 par_nofps.txt, 4 failed, 5 hook not installed, 9 old loader)
 //                             (--ovl-pos tl|tm|tr|ml|mr|bl|bm|br|center or X,Y: where the overlay sits, X and Y in percent across / down; --ovl-pos-word N: the raw word the "loader" reports, 0 = a loader without positions)
 using System;
@@ -1777,7 +1777,7 @@ namespace UnhobbleX
         // NVIDIA GPU PhysX in the game: the CPU hook is off, so the thread, scheduling and physics-step controls have nothing to act on or show
         bool GpuView { get { return modeView != null && modeView.OnGpu; } }
         static bool PlusMode(PhysMode m) { return m == PhysMode.Enhanced || m == PhysMode.ProMax; }      // the modes with UnhobbleX's effects (Gpu sorts above them)
-        bool AdaptiveGame() { return !GpuView && (blk != null ? blk.I(Off.Game) == GameId.Borderlands2 : demo && demoGame == GameId.Borderlands2); }
+        bool AdaptiveGame() { return ModeView.EffectsModes && !GpuView && (blk != null ? blk.I(Off.Game) == GameId.Borderlands2 : demo && demoGame == GameId.Borderlands2); }
         int PutAdaptive(int y, int cw) { if(AdaptiveGame()) { Place(chkAdaptive, LX, y, cw, 22); y += 28; } return y; }
 
         // the overlay switch with its hint under the text of the check box (the compact window shows the check box alone, see LayoutUi)
@@ -1906,7 +1906,7 @@ namespace UnhobbleX
                 leftContent.Controls["liveHead"],lblLast,lblTimes,lblAvg,lblEff,lblCalls,lblFluids }) control.Visible=cpu;
             lblGpuNote.Visible=visible && GpuView;
             grpAdv.Visible=cpu && schedulingOpen;
-            btnBudget.Visible=cpu; grpBudget.Visible=cpu && budgetOpen;
+            btnBudget.Visible=cpu && ModeView.EffectsModes; grpBudget.Visible=btnBudget.Visible && budgetOpen;
             btnShortcuts.Visible=visible;
             shortcutEditor.Visible=visible && shortcutsOpen;
             if(!visible)shortcutEditor.EndCapture();
@@ -1926,9 +1926,11 @@ namespace UnhobbleX
                 Place(btnShortcuts,LX,y,Math.Min(220,cw),30);y+=36;
                 if(shortcutsOpen){shortcutEditor.ScaleFactor=uiScale;int kh=shortcutEditor.Arrange(cw);Place(shortcutEditor,LX,y,cw,kh);y+=kh+10;}
                 if(!GpuView) {
-                    btnBudget.Text=budgetOpen?"Physics budget ▴":"Physics budget ▾";
-                    Place(btnBudget,LX,y,Math.Min(190,cw),28); y+=34;
-                    if(budgetOpen) { int gh=LayoutBudget(cw); Place(grpBudget,LX,y,cw,gh); y+=gh+10; }
+                    if(ModeView.EffectsModes) {
+                        btnBudget.Text=budgetOpen?"Physics budget ▴":"Physics budget ▾";
+                        Place(btnBudget,LX,y,Math.Min(190,cw),28); y+=34;
+                    }
+                    if(ModeView.EffectsModes && budgetOpen) { int gh=LayoutBudget(cw); Place(grpBudget,LX,y,cw,gh); y+=gh+10; }
                     btnScheduling.Text=schedulingOpen?"Advanced ▴":"Advanced ▾";
                     Place(btnScheduling,LX,y,Math.Min(170,cw),28); y+=34;
                     if(schedulingOpen) { int gh=LayoutAdv(cw); Place(grpAdv,LX,y,cw,gh); y+=gh+10; }

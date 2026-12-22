@@ -91,11 +91,15 @@ namespace UnhobbleX
             return Choices[index].Mode;
         }
 
+        // WinlatorXR: Original PhysX and UnhobbleX only. UnhobbleX+ and UnhobbleX Max, and the settings that belong to them, are left out (the loader's in-game keys too:
+        // par_ctl_offers_enhanced). Only scripts/mode_switch_test.cs turns this on, to keep checking the logic behind it.
+        internal static bool EffectsModes = false;
+
         // Availability is a game capability; readiness can change during level travel.
-        public static bool OffersEnhanced(int game, int effectsStatus) { return (game == GameId.Borderlands2 || game == GameId.MirrorsEdge || ((game == GameId.Mafia2 || game == GameId.Metro || game == GameId.Arkham || game == GameId.ArkhamCity || game == GameId.Cryostasis) && (effectsStatus == EffectsStatus.Ready || effectsStatus == EffectsStatus.Active))); }
+        public static bool OffersEnhanced(int game, int effectsStatus) { return EffectsModes && (game == GameId.Borderlands2 || game == GameId.MirrorsEdge || ((game == GameId.Mafia2 || game == GameId.Metro || game == GameId.Arkham || game == GameId.ArkhamCity || game == GameId.Cryostasis) && (effectsStatus == EffectsStatus.Ready || effectsStatus == EffectsStatus.Active))); }
 
         // Games with a Pro Max step above Enhanced (loader/par_ctl.h par_ctl_offers_promax).
-        public static bool OffersProMax(int game) { return game == GameId.MirrorsEdge || game == GameId.Borderlands2; }
+        public static bool OffersProMax(int game) { return EffectsModes && (game == GameId.MirrorsEdge || game == GameId.Borderlands2); }
 
         // Borderlands 2's Adaptive 60 FPS request (ParCtl.bl2_adaptive_mode) that choosing m sets first: on for Enhanced, off for Pro Max; -1 = leave it.  The checkbox can change it afterwards in both.
         public static int AdaptiveDefault(int game, PhysMode m) { return game != GameId.Borderlands2 ? -1 : m == PhysMode.Enhanced ? 1 : m == PhysMode.ProMax ? 0 : -1; }
@@ -192,7 +196,7 @@ namespace UnhobbleX
             v.Selected = enabled == 0 ? PhysMode.Off : (effectsMode == 1 && offered ? (effectsPromax == 1 && proMax ? PhysMode.ProMax : PhysMode.Enhanced) : PhysMode.Exact);
 
             string extra = "";
-            if (game == GameId.Borderlands2 && effectsStatus != EffectsStatus.Ready && effectsStatus != EffectsStatus.Active)
+            if (offered && game == GameId.Borderlands2 && effectsStatus != EffectsStatus.Ready && effectsStatus != EffectsStatus.Active)
             {
                 if (effectsStatus == EffectsStatus.Failed) { extra = "UnhobbleX+ effects stopped with an error and the original effects are back. Restart the game to try again."; v.Warn = true; }
                 else extra = "UnhobbleX+ effects start once you are in a level. If they never do, this BL2 build may not be supported: see physx_loader.log.";
@@ -236,7 +240,7 @@ namespace UnhobbleX
                     break;
             }
             if (game == GameId.Borderlands2 && v.Selected == PhysMode.ProMax) v.Note = "UnhobbleX Max: unlimited ammo and grenades. " + MaxFlight + "\n" + v.Note;
-            if (v.Selected < PhysMode.Enhanced && game == GameId.Borderlands2 && effectsStatus == EffectsStatus.Active) v.Note += "\nRestoring the original effects…";   // the bridge has been asked to, and has not finished
+            if (offered && v.Selected < PhysMode.Enhanced && game == GameId.Borderlands2 && effectsStatus == EffectsStatus.Active) v.Note += "\nRestoring the original effects…";   // the bridge has been asked to, and has not finished
             if (extra.Length > 0) v.Note += "\n" + extra;
             if (gpuSetting == true && Processor.IsKnown(processor))
                 v.Note += GpuPhysXSupport.IsBlackwell(gpuName)

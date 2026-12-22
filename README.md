@@ -39,7 +39,7 @@ UnhobbleX only patches PhysX builds it recognizes. Unsupported builds are left u
 | Metro 2033 (original Steam edition) | Works, though Redux isn't supported yet. |
 | Metro: Last Light (original) | Works, though Redux isn't supported yet. |
 | Batman: Arkham Asylum GOTY (Steam) | Particle/fluid collision and cloth. Uses the bundled PhysX. |
-| Batman: Arkham City GOTY (Steam) | Particle/fluid collision, SPH, and cloth. UnhobbleX+ simplifies dense smoke and lowers cloth update rate (experimental). |
+| Batman: Arkham City GOTY (Steam) | Particle/fluid collision, SPH, and cloth. |
 | Mafia II Classic (Steam) | Particles and cloth on the bundled 2010 PhysX build. |
 | Mafia II Public Demo (Steam) | Same 2010 PhysX build as Mafia II Classic. |
 | Mirror's Edge | Mostly works, though some frame spikes still. |
@@ -61,12 +61,12 @@ The Batman games are still a bit WIP—most effects work well, though there are 
 | --- | --- |
 | **1 · Original PhysX** | Stock single-threaded PhysX, unmodified. |
 | **2 · UnhobbleX** | Multithreaded CPU PhysX with stock visuals and physics behavior. |
-| **3 · UnhobbleX+** | Experimental, and different per game. Borderlands 2 runs some effects more cheaply. Mafia II and both Arkham games get adaptive cloth; Arkham City also optimizes smoke and cloth further. Metro: Last Light and Mafia II use adaptive particle sleeping when not moving. Cryostasis water uses fewer neighbours, though the fluid particles systems are still a bit wip. |
-| **4 · UnhobbleX Max** | Currently supported in Borderlands 2 and Mirror's Edge. Borderlands 2 gets maximum particles, unlimited ammo/grenades, and flight/no-clip. Mirror's Edge gets extra glass effects + sparks on punches and barges (useful for testing), plus flight/no-clip. Best to keep this mode to single-player. |
+
+This WinlatorXR fork leaves out the original project's **UnhobbleX+** and **UnhobbleX Max** modes: their extra effects are too heavy for standalone headsets.
 
 | Key | Action |
 | --- | --- |
-| F5 / F6 | Previous / next mode |
+| F5 / F6 | Original PhysX / UnhobbleX |
 | F8 | Show or hide the overlay |
 | F7 | Switch the overlay between simple and full modes |
 
@@ -75,7 +75,7 @@ The Batman games are still a bit WIP—most effects work well, though there are 
 
 You can change the keys in **Live monitor → Extra settings → Keyboard shortcuts**: click a key to rebind it (Esc cancels), turn actions on or off, or reset them. Optional extras include Off / Exact (try Ctrl+Alt+P) and overlay position (Ctrl+Alt+M).
 
-**Flight in UnhobbleX Max:** hold Space for a second to take off and rise, C to go down, Shift to boost, Ctrl to land, WASD to move. Flight has its own on/off switch and rebindable keys, and only works in Max with the game in focus.
+**Flight in the mini-game:** hold Space for a second to take off and rise, C to go down, Shift to boost, Ctrl to land, WASD to move. Flight has its own on/off switch and rebindable keys.
 
 Shortcuts are saved per Windows user and reach a running game within about half a second, even with the panel closed, as long as the game's loader is up to date (update it on Games / install and restart the game). **Enable panel shortcuts** turns the panel's global hotkeys on or off. To turn off the in-game keys entirely, put an empty `par_nokeys.txt` next to the installed loader. The game still sees the keys too: F5 is also Quick Save in Metro 2033.
 
@@ -89,21 +89,21 @@ Files, scripts and logs still use the internal mode names off, exact, enhanced a
 
 ## FAQ
 
-**Does it change how my games look?** Not in **UnhobbleX** mode—effects and physics behavior match stock. **UnhobbleX+** and **UnhobbleX Max** can look different.
+**Does it change how my games look?** Not in **UnhobbleX** mode—effects and physics behavior match stock.
 
 **What does it change on my PC?** Setup puts its own PhysX loader in the game's folder after backing up the original, and adds a private copy of the game's PhysX where needed. Nothing is installed system-wide, and **Remove UnhobbleX** puts the original loader back. Everything else UnhobbleX keeps (settings, benchmark runs) stays in an `UnhobbleX-data` folder next to UnhobbleX.exe.
 
 **Do I need an NVIDIA card?** No. UnhobbleX speeds up PhysX running on the CPU. So it should work on anything, Intel, AMD, Nvidia, etc.
 
-**Is it safe to use online?** These are older games, and as far as I know none of them use competitive anti-cheat. UnhobbleX Max gives you unlimited ammo and flight, so maybe don't use it in co-op with other people.
+**Is it safe to use online?** These are older games, and as far as I know none of them use competitive anti-cheat.
 
 **Why does Windows warn about the download?** The builds aren't signed (I'm cheap). Download only from the Releases page and check the ZIP against `SHA256SUMS.txt` (see Troubleshooting). If it matches and Windows says "Windows protected your PC", click **More info**, then **Run anyway**. You only need to do this once.
 
 ## Extras
 
-**Borderlands 2:** once set up, choose **3 · UnhobbleX+** or **4 · UnhobbleX Max** in Live monitor when you're in a level. If an earlier version installed a Mode 3 effects mod, **Update** removes it (the shared BL2 mod SDK and your other mods stay).
+**Borderlands 2:** if an earlier version installed a Mode 3 effects mod, **Update** removes it (the shared BL2 mod SDK and your other mods stay).
 
-**Mirror's Edge:** setup also installs its experimental effects bridge and glass package for the recognized executable. UnhobbleX Max adds the action effects and flight.
+**Mirror's Edge:** setup also installs its experimental effects bridge and glass package for the recognized executable. They stay unused in this fork.
 
 **Mini-game:** the fifth tab is a small first-person physics playground I had originally built a long time ago in Blender's Game Engine, for a small demo game on my YouTube when I made [my first video about the problems with PhysX](https://www.youtube.com/watch?v=WtfTqV2ZPO0). This new version is much improved though. Play it in the tab or in its own window. F11 toggles full screen. It runs on the open-source Jolt physics library (original was Bullet physics) plus this project's own threaded water and cloth, so it doesn't need PhysX. It comes in the `UnhobbleX-files` folder.
 
@@ -129,7 +129,6 @@ Steam's Verify can replace the loader with the original; just run setup again af
 | Panel says "NVIDIA GPU PhysX" | The game is running PhysX on the graphics card, where UnhobbleX does nothing. Set the PhysX processor to CPU in NVIDIA Control Panel and restart the game. |
 | No speed-up or no parallel activity | Turn on PhysX effects, set PhysX to CPU on NVIDIA, and go somewhere that actually uses them. Check the game's row and the loader log. |
 | Unsupported build | The game's row explains why. Don't copy PhysX files from another game; new builds need their own support. |
-| An effect is waiting or stopped | Borderlands 2: update its setup and restart. Mirror's Edge: check the executable is supported and update setup. Use mode 2 in the meantime. |
 | Setup failed or was interrupted | The original backups are kept. Read the error, then retry or remove. Steam Verify can repair game files; run setup again after. |
 | Windows warns about an unsigned download | Builds aren't code-signed yet (see FAQ). Make sure you downloaded from the Releases page and verify the ZIP with `Get-FileHash -Algorithm SHA256` against `SHA256SUMS.txt` rather than disabling Windows protection. |
 
