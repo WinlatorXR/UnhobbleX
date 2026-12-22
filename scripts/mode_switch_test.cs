@@ -328,8 +328,29 @@ static class ModeSwitchTest
         Check(!unknown.OnGpu && !unknown.Offers(PhysMode.Gpu) && !unknown.Note.Contains("created its PhysX"), "an older loader (no processor report) is read as CPU without claims");
     }
 
+    // ---- WinlatorXR: as shipped, every game has exactly Original PhysX and UnhobbleX, whatever the control block holds
+    static void TestTwoModes()
+    {
+        Check(!ModeView.EffectsModes, "the effects modes are off as shipped");
+        foreach (int game in new[] { 0, GameId.Metro, GameId.Borderlands2, GameId.Arkham, GameId.ArkhamCity, GameId.Mafia2, GameId.MirrorsEdge, GameId.Cryostasis })
+        foreach (int status in new[] { EffectsStatus.Absent, EffectsStatus.Ready, EffectsStatus.Active, EffectsStatus.Failed })
+        foreach (int mode in new[] { 0, 1, 2, 3 })
+        {
+            var v = ModeView.From(true, true, game, mode == 0 ? 0 : 1, mode >= 2 ? 1 : 0, status, Sample(), mode == 3 ? 1 : 0);
+            string id = "two modes, game " + game + ", status " + status + ", mode " + mode;
+            Eq("Off,Exact", Names(v), id);
+            Check(v.Selected == (mode == 0 ? PhysMode.Off : PhysMode.Exact), id + ": selected " + v.Selected);
+            Check(v.Step(1) == PhysMode.Exact && v.Step(-1) == PhysMode.Off, id + ": F5 / F6");
+            Check(!v.Warn && !v.Note.Contains("UnhobbleX+") && !v.Note.Contains("UnhobbleX Max") && !v.Note.Contains("Restoring"), id + ": the note does not mention the other modes");
+        }
+        string root = Root();
+        if (root != null) Check(Regex.IsMatch(File.ReadAllText(Path.Combine(root, "loader", "par_ctl.h")), @"par_ctl_offers_enhanced\(const ParCtl\* c\)[^{]*\{\s*return 0;"), "the loader's in-game keys stop at the same two modes");
+    }
+
     static int Main()
     {
+        TestTwoModes();
+        ModeView.EffectsModes = true;      // the rest checks the full logic, which stays in the source
         foreach (int game in new[] { GameId.Metro, GameId.Borderlands2, GameId.Arkham, GameId.ArkhamCity, GameId.Mafia2, GameId.MirrorsEdge, GameId.Cryostasis })
         foreach (int status in new[] { EffectsStatus.Absent, EffectsStatus.Ready, EffectsStatus.Active, EffectsStatus.Failed })
         foreach (int mode in new[] { 0, 1, 2, 3 }) {

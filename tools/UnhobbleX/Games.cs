@@ -105,7 +105,7 @@ namespace UnhobbleX
             new BundledPhysX { Size = 34304352, MsiAt = 6152915, MsiLen = 27258376, Core = "2.8.3.31", CoreSize = Core283Metro, CoreCrc = Core283MetroCrc,            // Metro 2033: PhysX 9.10.0222
                                Support = "particle collision threaded" },
             new BundledPhysX { Size = 41212184, MsiAt = 6153046, MsiLen = 34131976, Core = "2.8.1.33", CoreSize = CoreArkham33, CoreCrc = CoreArkham33Crc,          // Arkham Asylum: PhysX 9.09.0814
-                               Support = "particle collision and cloth threaded, UnhobbleX+ cloth preview" },
+                               Support = "particle collision and cloth threaded" },
         };
         const string Marker = "physx_loader attach";       // log text every build of our loader contains
 
@@ -675,12 +675,12 @@ namespace UnhobbleX
                             g.CoreText = "This Last Light PhysX build is not supported (original game, not Redux)." + Found(local);
                         else if (!File.Exists(Path.Combine(g.Dir, "cudart32_41_22.dll")))
                             g.CoreText = "Last Light's bundled cudart32_41_22.dll is missing. Restore the game files first.";
-                        else { g.CoreOk = true; g.CoreText = "Verified PhysX build: particle collision and cloth threading. UnhobbleX collision caching and UnhobbleX+ settled-particle sleep are available."; }
+                        else { g.CoreOk = true; g.CoreText = "Verified PhysX build: particle collision and cloth threading. UnhobbleX collision caching is available."; }
                         return;
                     }
                     if (g.Def.Exe == "BatmanAC.exe")
                     {
-                        if (new FileInfo(local).Length == CoreArkhamCity && Crc32(local) == CoreArkhamCityCrc) { g.CoreOk = true; g.CoreText = "Verified PhysX build: particle collision, SPH and cloth threading. UnhobbleX+ offers an experimental smoke and cloth preview."; }
+                        if (new FileInfo(local).Length == CoreArkhamCity && Crc32(local) == CoreArkhamCityCrc) { g.CoreOk = true; g.CoreText = "Verified PhysX build: particle collision, SPH and cloth threading."; }
                         else g.CoreText = "Unrecognized PhysXCore.dll build. UnhobbleX will leave this game untouched." + Found(local);
                         return;
                     }
@@ -691,7 +691,7 @@ namespace UnhobbleX
                 if (g.Def.RuntimeVersion == "2.8.0")       // separately verified experimental collision hook
                 {
                     string rt = RuntimeCore("2.8.0");
-                    const string known = "Experimental support: UnhobbleX and UnhobbleX+ thread glass, debris and particle collisions. UnhobbleX Max adds extra action effects and no-clip flight.";
+                    const string known = "Experimental support: UnhobbleX threads glass, debris and particle collisions.";
                     if (File.Exists(local))
                     {
                         if (new FileInfo(local).Length == CoreMirrorsBundled && Crc32(local) == CoreMirrorsBundledCrc) { g.CoreOk = true; g.CoreText = known; }
@@ -725,11 +725,11 @@ namespace UnhobbleX
                 {
                     uint crc = Crc32(core);
                     if (len == CoreArkham && crc == CoreArkhamCrc)
-                    { g.CoreOk = true; g.CoreText = "PhysX 2.8.1.51 supported: particle collision and cloth threading, with in-game cloth gains measured. UnhobbleX+ offers an experimental adaptive cloth budget."; }
+                    { g.CoreOk = true; g.CoreText = "PhysX 2.8.1.51 supported: particle collision and cloth threading, with in-game cloth gains measured."; }
                     else if (len == CoreArkham33 && crc == CoreArkham33Crc)
-                    { g.CoreOk = true; g.CoreText = "PhysX 2.8.1.33 (the one that comes with the game) supported: particle collision and cloth threading. UnhobbleX+ offers an experimental adaptive cloth budget."; }
+                    { g.CoreOk = true; g.CoreText = "PhysX 2.8.1.33 (the one that comes with the game) supported: particle collision and cloth threading."; }
                     else if (len == CoreArkham58 && crc == CoreArkham58Crc)
-                    { g.CoreOk = true; g.CoreText = "PhysX 2.8.1.58 (current NVIDIA PhysX 9.23) partly supported: particle collision threaded. Cloth stays single-threaded and the UnhobbleX+ cloth preview is not available on this build."; }
+                    { g.CoreOk = true; g.CoreText = "PhysX 2.8.1.58 (current NVIDIA PhysX 9.23) partly supported: particle collision threaded. Cloth stays single-threaded on this build."; }
                     else g.CoreText = "This PhysX 2.8.1 core is a build UnhobbleX does not know: no speed-up." + Found(core) + " Supported: 2.8.1.51 (PhysX System Software 9.10.0513), 2.8.1.33 (the PhysX 9.09.0814 that comes with the game) and 2.8.1.58 (PhysX 9.23, collision only).";
                     return;
                 }
@@ -1339,8 +1339,7 @@ namespace UnhobbleX
             if (Fixable(g)) { r.Kind = Kind.Attention; r.Status = "Game effects are off"; r.Color = Warn; r.Glyph = "!"; r.Line = "Enable PhysX in the game's video settings to use multithreading."; r.FixEffects = true; return r; }
             if (g.Working != null) { r.Kind = Kind.Working; r.Status = "Working"; r.Color = Good; r.Glyph = "✓"; r.Line = "Confirmed in a previous run on " + g.Working + "."; return r; }
             r.Kind = Kind.Ready; r.Status = "Ready"; r.Color = Good; r.Glyph = "✓";
-            r.Line = g.Def.AppId == 17410 ? "UnhobbleX and UnhobbleX+ accelerate particle collisions. UnhobbleX Max adds action effects and flight."
-                   : g.Def.AppId == 49520 ? "UnhobbleX accelerates particle collision; UnhobbleX+ runs goo more cheaply; UnhobbleX Max adds maximum particles and flight." : "";
+            r.Line = g.Def.AppId == 17410 || g.Def.AppId == 49520 ? "UnhobbleX accelerates particle collisions." : "";
             return r;
         }
         static string FirstSentence(string t) { int i = t.IndexOf(". "); return i > 0 ? t.Substring(0, i + 1) : t; }
@@ -2098,15 +2097,6 @@ namespace UnhobbleX
             if (g.Def.AppId == 49520 && Installer.Bl2BridgeInstalled(g.Dir)) SceneLauncher.ConfigureEnhanced(g, true);     // the old SDK add-on would take Mode 3 over from the loader
         }
 
-        static string ModeTip(GameInfo g)
-        {
-            GameDef d = g.Def;
-            return d.AppId == 49520 ? " Select UnhobbleX+ for cheaper goo with the stock effects, or UnhobbleX Max for maximum particles, unlimited ammo and flight."
-                 : d.AppId == 17410 ? " Select UnhobbleX+ for threaded stock effects, or UnhobbleX Max for extra glass and no-clip flight."
-                 : d.AppId == 50130 ? " On the verified Classic build, select UnhobbleX+ for adaptive cloth and settled-debris collision sleep."
-                 : d.AppId == 50280 ? " Select UnhobbleX+ for experimental adaptive cloth and settled-debris collision sleep." : "";
-        }
-
         void DoInstall(GameInfo g)
         {
             if (operationBusy) return;
@@ -2115,7 +2105,7 @@ namespace UnhobbleX
             string verb = g.State == LoaderState.Original ? "Setting up" : g.State == LoaderState.Outdated ? "Updating" : g.SetupIncomplete ? "Repairing" : "Reinstalling";
             Guarded(g, verb, "Backing up the original files and adding UnhobbleX. Unpacking the game's own PhysX can take a few seconds.",
                            delegate { InstallOne(g); },
-                           "Done: " + DisplayName(g.Def) + " is set up. Choose Play when you're ready; this panel connects by itself." + ModeTip(g));
+                           "Done: " + DisplayName(g.Def) + " is set up. Choose Play when you're ready; this panel connects by itself.");
         }
         void DoRemove(GameInfo g)
         {
